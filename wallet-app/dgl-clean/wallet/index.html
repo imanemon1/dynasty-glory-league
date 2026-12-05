@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کیف پول - Dynasty Glory League</title>
+<style>
+:root{
+  --bg:#090F1C;
+  --card:#111B2D;
+  --hov:#18253B;
+  --tx:#F3F5F9;
+  --mu:#A7B3C7;
+  --gold:#D6B56D;
+  --ln:#26354B;
+  --neg:#EF7380;
+  --pos:#39C795;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif}
+body{padding:calc(10px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom))}
+.wrap{max-width:860px;margin:0 auto}
+
+/* Rate Box */
+.rate-box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:16px;text-align:center}
+.rate-box .label{color:var(--mu);font-size:12px;margin-bottom:4px}
+.rate-box .rate{font-size:24px;font-weight:800;color:var(--gold)}
+.rate-box .time{color:var(--mu);font-size:11px;margin-top:4px}
+
+/* Summary Grid */
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.summary-item{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;text-align:center}
+.summary-item .label{color:var(--mu);font-size:12px;margin-bottom:4px}
+.summary-item .amount{font-size:20px;font-weight:800;direction:ltr}
+.summary-item.usd .amount{color:#2D7DFF}
+.summary-item.irr .amount{color:var(--gold)}
+.summary-item.income .amount{color:var(--pos)}
+.summary-item.expense .amount{color:var(--neg)}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.tab{padding:8px 12px;border:none;background:0;color:var(--mu);cursor:pointer;font-size:13px;white-space:nowrap;border-bottom:2px solid transparent;transition:.2s}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* Input Form */
+.form-group{margin-bottom:12px}
+.form-group label{display:block;color:var(--mu);font-size:12px;margin-bottom:4px}
+.form-group input, .form-group select, .form-group textarea{width:100%;background:var(--hov);border:1px solid var(--ln);border-radius:8px;color:var(--tx);padding:8px;font-family:inherit}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus{outline:none;border-color:var(--gold)}
+
+.btn-add{width:100%;background:var(--gold);color:#1a1205;border:0;border-radius:8px;padding:10px;font-weight:800;cursor:pointer;margin-bottom:16px}
+.btn-add:hover{opacity:.9}
+
+/* Transaction List */
+.tx-list{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:0;overflow:hidden}
+.tx-item{padding:12px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
+.tx-item:last-child{border-bottom:0}
+.tx-info h4{color:var(--tx);font-size:13px;margin-bottom:2px}
+.tx-info p{color:var(--mu);font-size:11px}
+.tx-amount{text-align:right;font-weight:800;direction:ltr}
+.tx-amount.pos{color:var(--pos)}
+.tx-amount.neg{color:var(--neg)}
+
+/* Category Badge */
+.badge{display:inline-block;background:var(--ln);color:var(--tx);padding:2px 8px;border-radius:6px;font-size:11px;margin-top:2px}
+
+h1{color:var(--gold);text-align:center;margin-bottom:16px;font-size:28px}
+h2{color:var(--gold);font-size:16px;margin:16px 0 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💰 کیف پول</h1>
+
+  <!-- Exchange Rate -->
+  <div class="rate-box">
+    <div class="label">نرخ دلار (لایو)</div>
+    <div class="rate" id="usdRate">-</div>
+    <div class="time" id="rateTime">در حال بارگذاری...</div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary">
+    <div class="summary-item usd">
+      <div class="label">موجودی دلار</div>
+      <div class="amount" id="usdBalance">0</div>
+    </div>
+    <div class="summary-item irr">
+      <div class="label">موجودی ریال</div>
+      <div class="amount" id="irrBalance">0</div>
+    </div>
+    <div class="summary-item income">
+      <div class="label">درآمد این ماه</div>
+      <div class="amount" id="monthIncome">0</div>
+    </div>
+    <div class="summary-item expense">
+      <div class="label">هزینه این ماه</div>
+      <div class="amount" id="monthExpense">0</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="rion">ری‌کالکشن</button>
+    <button class="tab" data-tab="trading">ترید</button>
+    <button class="tab" data-tab="expense">هزینه</button>
+    <button class="tab" data-tab="accounting">حسابداری</button>
+    <button class="tab" data-tab="history">تاریخچه</button>
+  </div>
+
+  <!-- Rion Tab -->
+  <div id="rion-tab" class="tab-content">
+    <div class="form-group">
+      <label>مبلغ فروش (ریال)</label>
+      <input type="number" id="rionSales" placeholder="5000000" min="0">
+    </div>
+    <div class="form-group">
+      <label>درصد کمیسیون (%)</label>
+      <input type="number" id="rionPercent" placeholder="10" min="0" max="100" step="0.1">
+    </div>
+    <div class="form-group">
+      <label>یادداشت</label>
+      <textarea id="rionNote" placeholder="توضیح"></textarea>
+    </div>
+    <button class="btn-add" onclick="addRionIncome()">ثبت درآمد ری‌کالکشن</button>
+    <div id="rion-list" class="tx-list"></div>
+  </div>
+
+  <!-- Trading Tab -->
+  <div id="trading-tab" class="tab-content" style="display:none">
+    <div class="form-group">
+      <label>مبلغ (دلار)</label>
+      <input type="number" id="tradingAmount" placeholder="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label>نوع</label>
+      <select id="tradingType">
+        <option value="profit">سود ✓</option>
+        <option value="loss">زیان ✗</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>یادداشت</label>
+      <textarea id="tradingNote" placeholder="توضیح"></textarea>
+    </div>
+    <button class="btn-add" onclick="addTradingIncome()">ثبت درآمد ترید</button>
+    <div id="trading-list" class="tx-list"></div>
+  </div>
+
+  <!-- Expense Tab -->
+  <div id="expense-tab" class="tab-content" style="display:none">
+    <div class="form-group">
+      <label>مبلغ (ریال)</label>
+      <input type="number" id="expenseAmount" placeholder="0" min="0">
+    </div>
+    <div class="form-group">
+      <label>دسته‌بندی</label>
+      <select id="expenseCategory">
+        <option value="food">غذا</option>
+        <option value="transport">حمل‌ونقل</option>
+        <option value="utility">قبض</option>
+        <option value="health">سلامت</option>
+        <option value="other">دیگر</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>یادداشت</label>
+      <textarea id="expenseNote" placeholder="توضیح"></textarea>
+    </div>
+    <button class="btn-add" onclick="addExpense()">ثبت هزینه</button>
+    <div id="expense-list" class="tx-list"></div>
+  </div>
+
+  <!-- Accounting Tab -->
+  <div id="accounting-tab" class="tab-content" style="display:none">
+    <h2>📊 ثبت‌نام اکسل حسابداری</h2>
+    <p style="color:var(--mu);font-size:13px;margin-bottom:12px">فایل اکسل شرکت را آپلود کنید. سیستم خودکار درآمد، بدهی و موجودی دلار را محاسبه می‌کند.</p>
+    
+    <div class="form-group">
+      <label>انتخاب فایل اکسل</label>
+      <input type="file" id="excelFile" accept=".xlsx,.xls" onchange="parseExcelFile(event)" style="padding:10px;">
+    </div>
+    
+    <div id="accounting-result" style="margin-top:16px"></div>
+  </div>
+
+  <!-- History Tab -->
+  <div id="history-tab" class="tab-content" style="display:none">
+    <h2>تمام معاملات</h2>
+    <div id="history-list" class="tx-list"></div>
+  </div>
+
+</div>
+
+<!-- XLSX Parser Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+<script src="wallet.js"></script>
+</body>
+</html>

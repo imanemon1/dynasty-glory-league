@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نمودار روند درآمد</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #0a1428;
+      --card: #1a2540;
+      --ln: #2d3f5f;
+      --tx: #e0e6ed;
+      --mu: #9ca3af;
+      --gold: #fbbf24;
+      --pos: #4ade80;
+      --neg: #f87171;
+      --blue: #3b82f6;
+    }
+    
+    body {
+      background: var(--bg);
+      color: var(--tx);
+      font-family: Tahoma, 'Segoe UI', sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--gold);
+      font-size: 24px;
+    }
+    
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .stat-label {
+      color: var(--mu);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      direction: ltr;
+    }
+    
+    .chart-container {
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    
+    canvas {
+      max-width: 100%;
+    }
+    
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+    
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: var(--card);
+      border: 2px dashed var(--ln);
+      color: var(--tx);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    input[type="file"]:hover {
+      border-color: var(--gold);
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>📈 نمودار روند درآمد ماهانه</h1>
+    
+    <input type="file" id="excelFile" accept=".xlsx,.xls" placeholder="فایل Excel حسابداری را انتخاب کنید" />
+    
+    <div class="summary" id="summary"></div>
+    
+    <div class="chart-container">
+      <canvas id="incomeChart"></canvas>
+    </div>
+    
+    <div class="chart-container">
+      <canvas id="detailChart"></canvas>
+    </div>
+    
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-color" style="background: #fbbf24"></div>
+        <span>جمع کل درآمد</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #3b82f6"></div>
+        <span>حقوق</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #4ade80"></div>
+        <span>پورسانت</span>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let incomeChartInstance = null;
+    let detailChartInstance = null;
+    
+    function parseExcelFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = e.target.result;
+          const workbook = XLSX.read(data, { type: 'binary' });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          const parsedData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          
+          const result = extractMonthlyIncome(parsedData);
+          displayCharts(result);
+        } catch (err) {
+          alert('❌ خطا در خواندن فایل: ' + err.message);
+        }
+      };
+      reader.readAsBinaryString(file);
+    }
+    
+    function extractMonthlyIncome(data) {
+      const monthlyIncome = {};
+      
+      // Find column indices
+      let dateColIdx = -1, descColIdx = -1, amountColIdx = -1;
+      
+      if (data.length > 0 && data[0]) {
+        const headerRow = data[0];
+        for (let j = 0; j < headerRow.length; j++) {
+          const cellStr = String(headerRow[j]).toLowerCase().trim();
+          if (cellStr.includes('تاريخ') || cellStr.includes('تاریخ')) dateColIdx = j;
+          if (cellStr.includes('شرح')) descColIdx = j;
+          if (cellStr === 'مبلغ') amountColIdx = j;
+        }
+      }
+      
+      // Extract monthly data
+      for (let i = 1; i < data.length; i++) {
+        const row = data[i];
+        if (!row) continue;
+        
+        const dateStr = dateColIdx >= 0 && row[dateColIdx] ? String(row[dateColIdx]).trim() : '';
+        const desc = descColIdx >= 0 && row[descColIdx] ? String(row[descColIdx]).toLowerCase().trim() : '';
+        const amountStr = amountColIdx >= 0 && row[amountColIdx] ? row[amountColIdx] : '';
+        
+        let amount = 0;
+        try {
+          amount = parseFloat(amountStr);
+        } catch (e) {
+          continue;
+        }
+        
+        // فقط اعداد منفی (درآمد) + فیلتر روی حقوق و پورسانت
+        if (amount < 0 && dateStr && (desc.includes('حقوق') || desc.includes('پورسانت'))) {
+          const parts = dateStr.split('/');
+          if (parts.length >= 2) {
+            const year = parts[0];
+            const month = parts[1];
+            const monthKey = `${year}/${month}`;
+            
+            if (!monthlyIncome[monthKey]) {
+              monthlyIncome[monthKey] = { حقوق: 0, پورسانت: 0, total: 0 };
+            }
+            
+            const absAmount = Math.abs(amount);
+            
+            if (desc.includes('حقوق')) {
+              monthlyIncome[monthKey].حقوق += absAmount;
+            } else if (desc.includes('پورسانت')) {
+              monthlyIncome[monthKey].پورسانت += absAmount;
+            }
+            
+            monthlyIncome[monthKey].total += absAmount;
+          }
+        }
+      }
+      
+      return monthlyIncome;
+    }
+    
+    function displayCharts(monthlyIncome) {
+      const sortedMonths = Object.keys(monthlyIncome).sort();
+      
+      const months = sortedMonths.map(m => {
+        const parts = m.split('/');
+        const monthNames = ['', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 
+                          'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+        return monthNames[parseInt(parts[1])] || m;
+      });
+      
+      const salaryData = sortedMonths.map(m => monthlyIncome[m].حقوق);
+      const commissionData = sortedMonths.map(m => monthlyIncome[m].پورسانت);
+      const totalData = sortedMonths.map(m => monthlyIncome[m].total);
+      
+      // محاسبه جمع کل
+      const totalSalary = salaryData.reduce((a, b) => a + b, 0);
+      const totalCommission = commissionData.reduce((a, b) => a + b, 0);
+      const grandTotal = totalData.reduce((a, b) => a + b, 0);
+      
+      // نمایش خلاصه
+      document.getElementById('summary').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">💰 جمع کل درآمد</div>
+          <div class="stat-value" style="color: var(--gold)">${grandTotal.toLocaleString('fa-IR')}</div>
+          <div style="font-size: 11px; color: var(--mu); margin-top: 4px">${(grandTotal / 1000000).toFixed(1)} میلیون ریال</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">💵 حقوق</div>
+          <div class="stat-value" style="color: var(--blue)">${totalSalary.toLocaleString('fa-IR')}</div>
+          <div style="font-size: 11px; color: var(--mu); margin-top: 4px">${(totalSalary / 1000000).toFixed(1)} میلیون ریال</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">📊 پورسانت</div>
+          <div class="stat-value" style="color: var(--pos)">${totalCommission.toLocaleString('fa-IR')}</div>
+          <div style="font-size: 11px; color: var(--mu); margin-top: 4px">${(totalCommission / 1000000).toFixed(1)} میلیون ریال</div>
+        </div>
+      `;
+      
+      // نمودار خطی - روند کلی
+      if (incomeChartInstance) incomeChartInstance.destroy();
+      
+      const ctx1 = document.getElementById('incomeChart').getContext('2d');
+      incomeChartInstance = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: 'جمع درآمد ماهانه',
+            data: totalData,
+            borderColor: '#fbbf24',
+            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            title: {
+              display: true,
+              text: 'روند کلی درآمد ماهانه',
+              color: '#e0e6ed',
+              font: { size: 16, family: 'Tahoma' }
+            },
+            tooltip: {
+              backgroundColor: '#1a2540',
+              titleColor: '#fbbf24',
+              bodyColor: '#e0e6ed',
+              borderColor: '#2d3f5f',
+              borderWidth: 1,
+              rtl: true,
+              callbacks: {
+                label: function(context) {
+                  return context.parsed.y.toLocaleString('fa-IR') + ' ریال';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: '#9ca3af',
+                callback: function(value) {
+                  return (value / 1000000).toFixed(0) + 'M';
+                }
+              },
+              grid: { color: '#2d3f5f' }
+            },
+            x: {
+              ticks: { color: '#9ca3af' },
+              grid: { color: '#2d3f5f' }
+            }
+          }
+        }
+      });
+      
+      // نمودار ستونی - تفکیک حقوق و پورسانت
+      if (detailChartInstance) detailChartInstance.destroy();
+      
+      const ctx2 = document.getElementById('detailChart').getContext('2d');
+      detailChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: 'حقوق',
+              data: salaryData,
+              backgroundColor: '#3b82f6',
+              borderColor: '#3b82f6',
+              borderWidth: 1
+            },
+            {
+              label: 'پورسانت',
+              data: commissionData,
+              backgroundColor: '#4ade80',
+              borderColor: '#4ade80',
+              borderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            title: {
+              display: true,
+              text: 'تفکیک حقوق و پورسانت',
+              color: '#e0e6ed',
+              font: { size: 16, family: 'Tahoma' }
+            },
+            tooltip: {
+              backgroundColor: '#1a2540',
+              titleColor: '#fbbf24',
+              bodyColor: '#e0e6ed',
+              borderColor: '#2d3f5f',
+              borderWidth: 1,
+              rtl: true,
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + context.parsed.y.toLocaleString('fa-IR') + ' ریال';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              stacked: false,
+              beginAtZero: true,
+              ticks: {
+                color: '#9ca3af',
+                callback: function(value) {
+                  return (value / 1000000).toFixed(0) + 'M';
+                }
+              },
+              grid: { color: '#2d3f5f' }
+            },
+            x: {
+              stacked: false,
+              ticks: { color: '#9ca3af' },
+              grid: { color: '#2d3f5f' }
+            }
+          }
+        }
+      });
+    }
+    
+    document.getElementById('excelFile').addEventListener('change', parseExcelFile);
+  </script>
+</body>
+</html>
