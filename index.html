@@ -5,6 +5,8 @@
 <meta name="theme-color" content="#F4F6F9">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dynasty Glory League</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#F4F6F9;--card:#FFFFFF;--hov:#EEF2F7;--tx:#0F172A;--mu:#5B6679;--gold:#9A7418;--ln:#E3E8F0;--neg:#D0303F;--pos:#14885C;--info:#2F6FDB;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -1150,5 +1152,6 @@ var lb=el("label","","شروع از ");lb.appendChild(sd);var ab=el("button","",
 f.onsubmit=function(e){e.preventDefault();var v=parseFloat(dl.value);if(!n.value.trim()||!(v>0))return;DGLP.d.habits.push({id:Date.now(),n:n.value.trim(),ic:ic.value||"🚭",daily:v,rates:[{from:sd.value,v:v}],start:sd.value,slips:[],moved:0});DGLP.mark();rn()};
 host.appendChild(f);DGLP.bar(host)}
 DGLP.on(rn);rn();setInterval(rn,6e4)})();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(e=>console.log('SW registration failed'))})}
 </script>
 </html>
