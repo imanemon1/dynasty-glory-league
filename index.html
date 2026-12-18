@@ -776,7 +776,7 @@ return fetch(u,{method:"PUT",headers:H,body:JSON.stringify(body)}).then(function
 go(0).then(function(){WMSG="✅ ذخیره شد؛ روی همه‌ی دستگاه‌ها تا چند دقیقه‌ی دیگر دیده می‌شود.";wallet()}).catch(function(x){m.textContent="❌ "+x.message})}
 try{fetch("data/wallet.json?v="+Date.now()).then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.base){WS.base=j.base;WS.log=j.log||[];wallet()}}).catch(function(){})}catch(e){}
 var CS=0;var LG={start:"2027-01-01",weeks:8};
-var CUPS=[{d:10,n:"کاپ یک (۱۰ روز)",img:"assets/cups/cup-20.webp"},{d:20,n:"کاپ دو (۲۰ روز)",img:"assets/cups/cup-30.webp"},{d:40,n:"کاپ سه (۴۰ روز)",img:"assets/cups/cup-40.webp"}];
+var CUPS=[{d:10,n:"کاپ یک (۱۰ روز)",img:"dynasty-glory-league/assets/cups/cup-20.webp"},{d:20,n:"کاپ دو (۲۰ روز)",img:"dynasty-glory-league/assets/cups/cup-30.webp"},{d:40,n:"کاپ سه (۴۰ روز)",img:"dynasty-glory-league/assets/cups/cup-40.webp"}];
 function lgTime(){var total=LG.weeks*5,s=new Date(LG.start+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);
 var fa=function(d){return d.toLocaleDateString("fa-IR-u-ca-persian",{day:"numeric",month:"long"})},td=fa(new Date());
 var e=new Date(s);e.setDate(e.getDate()+LG.weeks*7-3);
