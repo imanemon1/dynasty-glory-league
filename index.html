@@ -778,7 +778,7 @@ var body={message:"به‌روزرسانی کیف پول",branch:br,content:btoa
 return fetch(u,{method:"PUT",headers:H,body:JSON.stringify(body)}).then(function(r){if(r.ok)return 1;if((r.status==409||r.status==422)&&n<2)return go(n+1);return Promise.reject(new Error("ذخیره ناموفق "+r.status+(r.status==401||r.status==403?" (توکن/دسترسی)":"")))})})}
 go(0).then(function(){WMSG="✅ ذخیره شد؛ روی همه‌ی دستگاه‌ها تا چند دقیقه‌ی دیگر دیده می‌شود.";wallet()}).catch(function(x){m.textContent="❌ "+x.message})}
 try{fetch("data/wallet.json?v="+Date.now()).then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.base){WS.base=j.base;WS.log=j.log||[];wallet()}}).catch(function(){})}catch(e){}
-var LG={start:"2026-10-26",weeks:8};
+var LG={start:"2027-01-01",weeks:8};
 var CUPS=[{d:40,n:"جام بزرگ",img:"assets/cups/cup-40.webp"},{d:30,n:"جام ۳۰ روزه",img:"assets/cups/cup-30.webp"},{d:20,n:"جام نیم‌فصل",img:"assets/cups/cup-20.webp"}];
 function lgTime(){var total=LG.weeks*5,s=new Date(LG.start+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);
 var fa=function(d){return d.toLocaleDateString("fa-IR-u-ca-persian",{day:"numeric",month:"long"})},td=fa(new Date());
