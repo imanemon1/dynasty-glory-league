@@ -784,7 +784,7 @@ if(n<s){var dd=Math.round((s-n)/864e5);return{before:1,day:0,total:total,pct:0,m
 var day=0,x=new Date(s);while(x<=n&&day<total){var g=x.getDay();if(g>0&&g<6)day++;x.setDate(x.getDate()+1)}
 var wk=Math.min(Math.ceil(day/5),LG.weeks);
 return{before:0,day:day,total:total,pct:day/total*100,msg:day>=total?"🏁 فصل "+(CS+1)+" تمام شد ("+fa(e)+")":"("+"هفته "+wk+" از "+LG.weeks+" · امروز: "+td+" · پایان: "+fa(e)+" · "+(total-day)+" روز معاملاتی مانده)"}}
-fetch("data/league.json").then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.start){LG.start=j.start;LG.weeks=j.weeks||8;render()}}).catch(function(){});
+
 var AWI=-1;
 function awFill(i){var p=document.getElementById("awp"),a=G.A[i],L=G.hr.filter(function(h){return h.a[i]>0}),cr=window.CR;p.innerHTML='<div class="awh">'+a[0]+' '+a[1]+' — '+a[2]+'</div>'+(L.length?L.map(function(h){return'<div class="awr">'+cr(h.n,"sm")+'<span>'+esc(h.n)+'</span><em>'+h.a[i]+'</em></div>'}).join(""):'<div class="awe">هنوز تیمی این جایزه را نگرفته</div>')}
 window.awOpen=function(i){var p=document.getElementById("awp");if(AWI===i){AWI=-1;p.innerHTML="";return}AWI=i;awFill(i)};
