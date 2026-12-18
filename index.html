@@ -84,7 +84,7 @@ pre{white-space:pre-wrap;direction:ltr;text-align:left;background:var(--bg);bord
 <div class="sc">
 <table>
 <thead><tr>
-<th class="n">#</th><th>تاریخ میلادی</th><th>تاریخ شمسی</th><th>ساعت ایران</th><th>ساعت بروکر</th><th>استراتژی</th><th>جهت</th><th>نتیجه</th><th>±</th><th>پیپ</th><th>دلار</th>
+<th class="n">#</th><th>استراتژی</th><th>ساعت ایران</th><th>ساعت بروکر</th><th>جهت</th><th>نتیجه</th><th>±</th><th>پیپ</th><th>دلار</th>
 <th class="g sep">1m</th><th class="g">5m</th><th class="g">15m</th><th class="g">30m</th><th class="g">1h</th>
 <th class="sep">انبرک</th><th>یادداشت</th>
 </tr></thead>
@@ -171,11 +171,9 @@ $('date').oninput=$('date').onchange=()=>{D.date=$('date').value;showFa();save()
 const tb=$('tb');
 function rowHTML(r,i){
   return `<tr data-i="${i}"><td class="n"></td>
-<td><input type="date" value="${esc(D.date)}" disabled style="font-size:12px"></td>
-<td><span style="font-size:13px;color:var(--gold);font-weight:700">${faNum(D.date)}</span></td>
-<td><input class="h" data-k="h" type="time" value="${esc(r.h||'')}"></td>
-<td class="hb" style="font-weight:700;direction:ltr;min-width:48px">—</td>
 <td><input class="s" data-k="s" list="sl" value="${esc(r.s)}" placeholder="—"></td>
+<td><input class="h" data-k="h" type="time" value="${esc(r.h||'')}"></td>
+<td class="hb" style="font-weight:700;direction:ltr;min-width:48px;font-size:13px;color:var(--gold)">—</td>
 <td><button type="button" class="d"></button></td>
 <td><select class="r" data-k="r"><option value="">—</option>${RES.map(x=>`<option${r.r===x?' selected':''}>${x}</option>`).join('')}</select></td>
 <td><button type="button" class="sg"></button></td>
