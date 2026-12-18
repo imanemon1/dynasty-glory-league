@@ -780,7 +780,7 @@ var CS=0;var LG={start:"2027-01-01",weeks:8};
 var CUPS=[{d:40,n:"جام بزرگ (۴۰ روز)",img:"assets/cups/cup-40.webp"}];
 function lgTime(){var total=LG.weeks*5,s=new Date(LG.start+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);
 var fa=function(d){return d.toLocaleDateString("fa-IR-u-ca-persian",{day:"numeric",month:"long"})},td=fa(new Date());
-s.setDate(s.getDate()+CS*LG.weeks*7);var e=new Date(s);e.setDate(e.getDate()+LG.weeks*7-3);
+var e=new Date(s);e.setDate(e.getDate()+LG.weeks*7-3);
 if(n<s){var dd=Math.round((s-n)/864e5);return{before:1,day:0,total:total,pct:0,msg:"⏳ شروع لیگ: "+fa(s)+" ("+dd+" روز مانده) (امروز: "+td+" · پایان: "+fa(e)+")"}}
 var day=0,x=new Date(s);while(x<=n&&day<total){var g=x.getDay();if(g>0&&g<6)day++;x.setDate(x.getDate()+1)}
 var wk=Math.min(Math.ceil(day/5),LG.weeks);
@@ -822,8 +822,8 @@ CS=Math.max(0,Math.floor((TD-SD)/W7));
 var r=rank(agg(TS.filter(function(t){return t._s==CS}))),tot=0;
 r.forEach(function(x){tot+=x.play});
 var T=lgTime(),pc=T.pct;
-document.getElementById("tot").textContent=T.before?"":(CS?"فصل "+(CS+1)+" · ":"")+"روز "+T.day+" از "+T.total;
-document.getElementById("fill").style.width=pc+"%";
+document.getElementById("tot").textContent=(CS&&!T.before?"فصل "+(CS+1)+" · ":"")+("روز "+T.day+" از "+T.total);
+document.getElementById("fill").style.width=(pc||0)+"%";
 var bar=document.getElementById("bar");bar.querySelectorAll(".mk").forEach(function(e){e.remove()});
 CUPS.forEach(function(c){var e=document.createElement("div");e.className="mk"+(T.day>=c.d?" on":"");e.style.right=(c.d/T.total*100)+"%";e.textContent=c.d;bar.appendChild(e)});
 document.getElementById("lgi").innerHTML=T.msg;var hc=document.getElementById("htc");if(hc)hc.textContent=TS.length;
