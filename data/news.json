@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T10:47:59.642359Z",
+ "updated": "2026-12-23T17:50:57.610379Z",
  "events": [
   {
    "t": "ADP Weekly Employment Change",
@@ -79,6 +79,13 @@
    "p": "0.3%"
   },
   {
+   "t": "Unemployment Claims",
+   "d": "2026-12-23T08:30:00-05:00",
+   "i": "Low",
+   "f": "190K",
+   "p": "181K"
+  },
+  {
    "t": "New Home Sales",
    "d": "2026-12-23T10:00:00-05:00",
    "i": "Low",
@@ -98,13 +105,6 @@
    "i": "Low",
    "f": "-100B",
    "p": "-55B"
-  },
-  {
-   "t": "Unemployment Claims",
-   "d": "2026-12-24T08:30:00-05:00",
-   "i": "Low",
-   "f": "190K",
-   "p": "181K"
   },
   {
    "t": "Bank Holiday",
