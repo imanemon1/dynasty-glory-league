@@ -655,6 +655,8 @@ body{background:#F7F9FC}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DGL">
 <style>#tst{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100000;padding:14px;border-radius:14px;font-weight:800;text-align:center;line-height:1.8;color:#fff;box-shadow:0 10px 30px -10px #000a;direction:rtl}#tst.ok{background:#14764f}#tst.bad{background:#b3261e}#tst.wait{background:#0b1f48}</style>
+<style id="cupfix">.cupt img{width:48px!important;height:56px!important;object-fit:contain;flex:none}.cupt tbody tr:first-child{background:linear-gradient(90deg,#fff3c4,#fffaea)}.cupt tbody tr:first-child img{width:58px!important;height:66px!important}</style>
+<script>document.addEventListener("error",function(e){var i=e.target,s=i.getAttribute&&i.getAttribute("src")||"",m=s.match(/cups\/cup-(\d+)\.webp/);if(!m)return;if(!i.dataset.try){i.dataset.try=1;i.src="dynasty-glory-league/assets/cups/cup-"+m[1]+".webp"}else if(i.dataset.try==1){i.dataset.try=2;var c={40:"#e2ab2c",30:"#9aa7ba",20:"#b8763e"}[m[1]];i.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56"><path fill="'+c+'" d="M12 4h24v4h8v8c0 6-5 9-9 9-2 4-5 6-8 7v8h7v5h6v7H8v-7h6v-5h7v-8c-3-1-6-3-8-7-4 0-9-3-9-9V8h8zm0 9H9v3c0 2 2 4 3 4zm24 0v7c1 0 3-2 3-4v-3z"/><text x="24" y="21" font-size="11" font-weight="bold" text-anchor="middle" fill="#fff">'+m[1]+'</text></svg>')}},true);</script>
 <script>(function(){var T,real=window.fetch.bind(window);
 function toast(k,m){var e=document.getElementById("tst");if(!e){e=document.createElement("div");e.id="tst";e.setAttribute("role","alert");e.onclick=function(){e.hidden=true};document.body.appendChild(e)}clearTimeout(T);e.className=k;e.hidden=false;e.textContent=m;if(k=="ok")T=setTimeout(function(){e.hidden=true},5000)}
 function why(s){return s==401?"توکن نامعتبر یا منقضی است":s==403?"دسترسی توکن کافی نیست یا درخواست‌ها زیاد شده":s==404?"مخزن یا مسیر پیدا نشد":s==409||s==422?"فایل هم‌زمان تغییر کرده؛ دوباره ذخیره بزن":s>=500?"گیت‌هاب موقتاً مشکل دارد":"خطای "+s}
@@ -865,7 +867,7 @@ return fetch(u,{method:"PUT",headers:H,body:JSON.stringify(body)}).then(function
 go(0).then(function(){WMSG="✅ ذخیره شد؛ روی همه‌ی دستگاه‌ها تا چند دقیقه‌ی دیگر دیده می‌شود.";wallet()}).catch(function(x){m.textContent="❌ "+x.message})}
 try{fetch("data/wallet.json?v="+Date.now()).then(function(r){return r.ok?r.json():0}).then(function(j){if(j&&j.base){WS.base=j.base;WS.log=j.log||[];wallet()}}).catch(function(){})}catch(e){}
 var CS=0;var LG={start:"2027-01-01",weeks:8};
-var CUPS=[{d:10,n:"کاپ یک (۱۰ روز)",img:"dynasty-glory-league/assets/cups/cup-20.webp"},{d:20,n:"کاپ دو (۲۰ روز)",img:"dynasty-glory-league/assets/cups/cup-30.webp"},{d:40,n:"کاپ سه (۴۰ روز)",img:"dynasty-glory-league/assets/cups/cup-40.webp"}];
+var CUPS=[{d:40,n:"کاپ اول (۴۰ روز)",img:"assets/cups/cup-40.webp"},{d:30,n:"کاپ دوم (۳۰ روز)",img:"assets/cups/cup-30.webp"},{d:20,n:"کاپ سوم (۲۰ روز)",img:"assets/cups/cup-20.webp"}];
 function lgTime(){var total=LG.weeks*5,s=new Date(LG.start+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);
 var fa=function(d){return d.toLocaleDateString("fa-IR-u-ca-persian",{day:"numeric",month:"long"})},td=fa(new Date());
 var e=new Date(s);e.setDate(e.getDate()+LG.weeks*7-3);
