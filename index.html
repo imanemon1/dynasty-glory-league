@@ -632,6 +632,14 @@ body{background:#F7F9FC}
 <link rel="apple-touch-icon" href="assets/app/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DGL">
+<style>#tst{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100000;padding:14px;border-radius:14px;font-weight:800;text-align:center;line-height:1.8;color:#fff;box-shadow:0 10px 30px -10px #000a;direction:rtl}#tst.ok{background:#14764f}#tst.bad{background:#b3261e}#tst.wait{background:#0b1f48}</style>
+<script>(function(){var T,real=window.fetch.bind(window);
+function toast(k,m){var e=document.getElementById("tst");if(!e){e=document.createElement("div");e.id="tst";e.setAttribute("role","alert");e.onclick=function(){e.hidden=true};document.body.appendChild(e)}clearTimeout(T);e.className=k;e.hidden=false;e.textContent=m;if(k=="ok")T=setTimeout(function(){e.hidden=true},5000)}
+function why(s){return s==401?"توکن نامعتبر یا منقضی است":s==403?"دسترسی توکن کافی نیست یا درخواست‌ها زیاد شده":s==404?"مخزن یا مسیر پیدا نشد":s==409||s==422?"فایل هم‌زمان تغییر کرده؛ دوباره ذخیره بزن":s>=500?"گیت‌هاب موقتاً مشکل دارد":"خطای "+s}
+window.fetch=function(u,o){if(String(u).indexOf("https://api.github.com/repos/")!==0)return real(u,o);var put=o&&o.method=="PUT",slow;
+if(put){toast("wait","⏳ در حال ذخیره… صفحه رو نبند");slow=setTimeout(function(){toast("bad","⚠️ گیت‌هاب هنوز جواب نداده؛ فعلاً ذخیره‌شده حسابش نکن")},20000)}
+return real(u,o).then(function(r){clearTimeout(slow);if(r.ok){if(put&&String(u).indexOf("/data/charts/")<0)toast("ok","✅ توی گیت‌هاب ذخیره شد")}else if(put||r.status!=404)toast("bad","❌ ذخیره نشد: "+why(r.status));return r},function(x){clearTimeout(slow);toast("bad","❌ ذخیره نشد: اتصال به گیت‌هاب برقرار نشد (اینترنت یا فیلترشکن رو چک کن)");throw x})};
+document.addEventListener("click",function(e){if(!e.target.closest("#trsv,#wsv,#tmsv,.tmdy,#chv .sv,.dp-bar button"))return;var g={};try{g=ghCfg()}catch(x){}if(!g.token||!g.owner||!g.repo)toast("bad","❌ ذخیره نشد: اتصال گیت‌هاب توی ⚙️ تنظیمات کامل نیست")},true)})();</script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}</script>
 </head>
 <body>
