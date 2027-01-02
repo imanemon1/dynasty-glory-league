@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T01:32:27.260038Z",
+ "updated": "2027-01-02T08:20:37.783928Z",
  "events": [
   {
    "t": "Goods Trade Balance",
@@ -82,6 +82,13 @@
    "t": "Bank Holiday",
    "d": "2027-01-01T08:00:00-05:00",
    "i": "Holiday",
+   "f": "",
+   "p": ""
+  },
+  {
+   "t": "President Trump Speaks",
+   "d": "2027-01-02T09:00:00-05:00",
+   "i": "Medium",
    "f": "",
    "p": ""
   }
